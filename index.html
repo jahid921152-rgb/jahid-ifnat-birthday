@@ -1,0 +1,2192 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Years Apart • A Birthday Story for Jahid &amp; Ifnat 💕</title>
+
+  <!-- Tailwind CSS for clean, responsive UI overlays -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Storybook Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Pacifico&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg-night-top: #342052;
+      --bg-night-mid: #1d1233;
+      --bg-night-bottom: #110a21;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Fredoka', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: radial-gradient(circle at top, var(--bg-night-top) 0%, var(--bg-night-mid) 62%, var(--bg-night-bottom) 100%);
+      color: #3b172c;
+      min-height: 100vh;
+      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .font-storybook {
+      font-family: 'Pacifico', cursive;
+    }
+
+    /* Main Storybook Container */
+    #story-shell {
+      width: 100%;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* Responsive 16:9 Stage Wrapper */
+    #stage-wrapper {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      min-height: 330px;
+      max-height: 540px;
+      border-radius: 24px;
+      overflow: hidden;
+      border: 3px solid rgba(255, 209, 228, 0.8);
+      box-shadow:
+        0 24px 50px -12px rgba(5, 2, 16, 0.75),
+        0 0 34px rgba(255, 111, 156, 0.25);
+      background: #281940;
+      user-select: none;
+      touch-action: manipulation;
+    }
+
+    canvas#story-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: pointer;
+    }
+
+    /* Tactile Storybook Buttons */
+    .btn-rose {
+      background: linear-gradient(135deg, #ff7ba9 0%, #f43f7e 100%);
+      color: #ffffff;
+      border-bottom: 4px solid #be185d;
+      box-shadow: 0 8px 18px -4px rgba(244, 63, 126, 0.45);
+      transition: transform 0.12s ease, filter 0.12s ease;
+    }
+
+    .btn-rose:hover:not(:disabled) {
+      transform: translateY(-2px);
+      filter: brightness(1.04);
+    }
+
+    .btn-rose:active:not(:disabled) {
+      transform: translateY(2px);
+      border-bottom-width: 2px;
+    }
+
+    .btn-soft {
+      background: #fff8fb;
+      color: #6b2146;
+      border: 2px solid #fbcfe8;
+      border-bottom: 4px solid #f472b6;
+      transition: transform 0.12s ease, background-color 0.12s ease;
+    }
+
+    .btn-soft:hover:not(:disabled) {
+      background: #fdf2f8;
+      transform: translateY(-1px);
+    }
+
+    .btn-soft:active:not(:disabled) {
+      transform: translateY(2px);
+      border-bottom-width: 2px;
+    }
+
+    /* Touch D-Pad Buttons */
+    .pad-btn {
+      background: rgba(255, 248, 251, 0.94);
+      color: #831843;
+      border: 2px solid #f9a8d4;
+      border-bottom: 4px solid #ec4899;
+      box-shadow: 0 6px 14px rgba(18, 8, 32, 0.28);
+      transition: transform 0.08s ease, background-color 0.08s ease;
+      user-select: none;
+      touch-action: none;
+    }
+
+    .pad-btn:active,
+    .pad-btn.is-pressed {
+      transform: translateY(2px) scale(0.97);
+      background: #fbcfe8;
+      border-bottom-width: 2px;
+    }
+
+    /* Keepsake Postcard Mode */
+    body.keepsake-active .hide-in-keepsake {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <div id="story-shell">
+    <!-- Top Chapter Navigation & Audio/Title Controls -->
+    <header class="hide-in-keepsake flex flex-wrap items-center justify-between gap-2 px-1">
+      <nav id="chapter-pills" aria-label="Story Chapters" class="flex items-center gap-1.5 flex-wrap">
+        <span data-chapter="0" class="chapter-pill px-3 py-1 rounded-full text-xs font-bold bg-pink-500 text-white shadow">Start</span>
+        <span data-chapter="1" class="chapter-pill px-3 py-1 rounded-full text-xs font-bold bg-white/15 text-pink-100 border border-pink-200/30">1. Airport Hug</span>
+        <span data-chapter="2" class="chapter-pill px-3 py-1 rounded-full text-xs font-bold bg-white/15 text-pink-100 border border-pink-200/30">2. Flower Stand</span>
+        <span data-chapter="3" class="chapter-pill px-3 py-1 rounded-full text-xs font-bold bg-white/15 text-pink-100 border border-pink-200/30">3. Lakeside Picnic</span>
+        <span data-chapter="4" class="chapter-pill px-3 py-1 rounded-full text-xs font-bold bg-white/15 text-pink-100 border border-pink-200/30">4. Birthday Wish</span>
+      </nav>
+
+      <div class="flex items-center gap-2">
+        <button
+          id="audio-toggle-btn"
+          type="button"
+          class="btn-soft px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+          aria-pressed="true"
+        >
+          <span id="audio-icon">🔊</span>
+          <span id="audio-label">Music Box On</span>
+        </button>
+        <button
+          id="home-title-btn"
+          type="button"
+          class="btn-soft px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer"
+        >
+          🏠 Title
+        </button>
+      </div>
+    </header>
+
+    <!-- Current Objective & Quick Next-Chapter Bar -->
+    <section
+      id="objective-banner"
+      class="hide-in-keepsake rounded-2xl bg-white/95 border-2 border-pink-200 px-4 py-2.5 flex items-center justify-between gap-3 shadow-md"
+    >
+      <div class="flex items-center gap-2.5 min-w-0">
+        <span id="objective-emoji" class="text-xl shrink-0">✨</span>
+        <div class="min-w-0">
+          <div id="objective-kicker" class="text-[11px] font-bold uppercase tracking-wider text-pink-500">
+            Prologue • Welcome
+          </div>
+          <div id="objective-copy" class="text-xs sm:text-sm font-bold text-pink-950 truncate">
+            Customize your names or tap "Start Our Story" to begin!
+          </div>
+        </div>
+      </div>
+
+      <!-- Dedicated Advance Button shown whenever a chapter is ready to move forward -->
+      <button
+        id="advance-chapter-btn"
+        type="button"
+        class="hidden btn-rose px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap cursor-pointer shrink-0"
+      >
+        Next Chapter →
+      </button>
+    </section>
+
+    <!-- Main 2D Canvas Stage + Overlays -->
+    <main id="stage-wrapper">
+      <canvas id="story-canvas"></canvas>
+
+      <!-- OVERLAY 0: Title & Name Setup -->
+      <div
+        id="title-modal"
+        class="absolute inset-0 z-20 flex items-center justify-center p-4 bg-gradient-to-b from-[#231438]/75 via-[#2e1945]/80 to-[#1f1230]/85"
+      >
+        <div class="w-full max-w-md rounded-3xl bg-[#fff8fb]/96 border-2 border-pink-200 p-5 sm:p-7 text-center shadow-2xl space-y-4">
+          <div class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-pink-100 text-pink-700 text-xs font-bold">
+            <span>✈️</span>
+            <span>Reunion &amp; Birthday Storybook</span>
+            <span>🎂</span>
+          </div>
+
+          <h1 class="font-storybook text-3xl sm:text-4xl text-pink-600 leading-tight">
+            Years Apart, Together Again
+          </h1>
+
+          <p class="text-xs sm:text-sm text-pink-950/80 font-medium leading-relaxed">
+            Walk across the sunlit terminal for a long-awaited hug, choose her favorite bouquet, share a lakeside picnic, and celebrate her birthday.
+          </p>
+
+          <div class="grid grid-cols-2 gap-3 text-left pt-1">
+            <div>
+              <label for="guy-name-input" class="block text-[11px] font-bold uppercase tracking-wider text-pink-700 mb-1">
+                His Name
+              </label>
+              <input
+                id="guy-name-input"
+                type="text"
+                maxlength="18"
+                value="Jahid"
+                class="w-full px-3 py-2 rounded-xl bg-white border-2 border-pink-200 focus:border-pink-400 focus:outline-none text-sm font-bold text-pink-950"
+              />
+            </div>
+            <div>
+              <label for="girl-name-input" class="block text-[11px] font-bold uppercase tracking-wider text-pink-700 mb-1">
+                Her Name (Birthday Girl)
+              </label>
+              <input
+                id="girl-name-input"
+                type="text"
+                maxlength="18"
+                value="Ifnat"
+                class="w-full px-3 py-2 rounded-xl bg-white border-2 border-pink-200 focus:border-pink-400 focus:outline-none text-sm font-bold text-pink-950"
+              />
+            </div>
+          </div>
+
+          <div class="pt-1">
+            <button
+              id="start-story-btn"
+              type="button"
+              class="btn-rose w-full py-3.5 rounded-2xl text-base sm:text-lg font-bold cursor-pointer"
+            >
+              Start Our Story 💕
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- OVERLAY 2: Flower Stand Picker -->
+      <div
+        id="flower-modal"
+        class="hidden absolute inset-0 z-20 flex items-center justify-center p-3 sm:p-5 bg-[#201233]/55"
+      >
+        <div class="w-full max-w-lg rounded-3xl bg-[#fff8fb]/98 border-2 border-pink-300 p-4 sm:p-6 shadow-2xl space-y-4">
+          <div class="text-center space-y-1">
+            <span class="px-3 py-0.5 rounded-full bg-amber-100 text-amber-800 text-xs font-bold">
+              🌸 Sunny Plaza Flower Stand
+            </span>
+            <h2 id="flower-picker-heading" class="text-lg sm:text-xl font-bold text-pink-950">
+              Choose a Bouquet for Ifnat!
+            </h2>
+            <p class="text-xs text-pink-900/75">
+              Tap a bouquet to gift it and see her reaction.
+            </p>
+          </div>
+
+          <div id="bouquet-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5"></div>
+
+          <div class="text-center">
+            <button
+              id="flower-close-btn"
+              type="button"
+              class="btn-soft px-4 py-1.5 rounded-xl text-xs font-bold cursor-pointer"
+            >
+              Step Back
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- OVERLAY 3A: Lakeside Picnic Basket Tray -->
+      <div
+        id="picnic-tray"
+        class="hidden absolute bottom-3 left-1/2 -translate-x-1/2 z-20 w-[94%] max-w-xl rounded-2xl bg-[#fff8fb]/96 border-2 border-amber-300 px-3 py-2.5 shadow-xl"
+      >
+        <div class="flex items-center justify-between gap-2 mb-2">
+          <span class="text-xs font-bold text-amber-900">
+            🧺 Picnic Basket — Tap each treat to place it on the blanket!
+          </span>
+          <span id="picnic-progress-pill" class="text-xs font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">
+            0 / 5 Served
+          </span>
+        </div>
+        <div id="picnic-items-grid" class="grid grid-cols-5 gap-1.5 sm:gap-2"></div>
+      </div>
+
+      <!-- OVERLAY 3B: Birthday Candle Light / Blow Card -->
+      <div
+        id="candle-card"
+        class="hidden absolute top-3 left-1/2 -translate-x-1/2 z-20 w-[92%] max-w-md rounded-2xl bg-[#fff8fb]/96 border-2 border-pink-300 px-4 py-3 text-center shadow-xl space-y-2"
+      >
+        <div id="candle-status-text" class="text-xs sm:text-sm font-bold text-pink-950">
+          🎂 Time to light Ifnat's birthday candle!
+        </div>
+        <button
+          id="candle-action-btn"
+          type="button"
+          class="btn-rose px-5 py-2 rounded-xl text-xs sm:text-sm font-bold cursor-pointer"
+        >
+          🕯️ Light Birthday Candle
+        </button>
+      </div>
+
+      <!-- OVERLAY 4: Sunset Happy Birthday Wish Card -->
+      <div
+        id="finale-modal"
+        class="hidden absolute inset-0 z-30 flex items-center justify-center p-3 sm:p-5 bg-gradient-to-t from-[#1a0f2b]/70 via-[#241338]/35 to-transparent"
+      >
+        <div
+          id="finale-card-box"
+          class="w-full max-w-lg rounded-3xl bg-[#fff8fb]/96 border-2 border-pink-300 p-5 sm:p-6 shadow-2xl text-center space-y-3.5 max-h-full overflow-y-auto"
+        >
+          <div class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-pink-100 text-pink-700 text-xs font-bold">
+            <span>🌅</span>
+            <span>Lakeside Sunset</span>
+            <span>🎂</span>
+          </div>
+
+          <h2 id="finale-title-text" class="font-storybook text-2xl sm:text-3xl text-pink-600 leading-snug">
+            Happy Birthday, Ifnat!
+          </h2>
+
+          <div class="rounded-2xl bg-gradient-to-br from-rose-50 via-white to-amber-50 border border-pink-200 p-4 text-left space-y-2.5">
+            <p id="finale-para-one" class="text-xs sm:text-sm text-pink-950/90 leading-relaxed font-medium"></p>
+            <p id="finale-para-two" class="text-xs sm:text-sm text-pink-950/90 leading-relaxed font-medium"></p>
+            <p id="finale-signoff" class="font-storybook text-lg sm:text-xl text-pink-600 text-right pt-1"></p>
+          </div>
+
+          <div id="finale-feedback" class="hidden text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl py-1.5 px-3"></div>
+
+          <div class="flex flex-wrap items-center justify-center gap-2 pt-1">
+            <button
+              id="celebrate-btn"
+              type="button"
+              class="btn-rose px-4 py-2 rounded-xl text-xs sm:text-sm font-bold cursor-pointer"
+            >
+              🎉 Celebrate
+            </button>
+            <button
+              id="keepsake-btn"
+              type="button"
+              class="btn-soft px-4 py-2 rounded-xl text-xs sm:text-sm font-bold cursor-pointer"
+            >
+              📸 Keepsake View
+            </button>
+            <button
+              id="copy-wish-btn"
+              type="button"
+              class="btn-soft px-4 py-2 rounded-xl text-xs sm:text-sm font-bold cursor-pointer"
+            >
+              📋 Copy Wish
+            </button>
+            <button
+              id="replay-story-btn"
+              type="button"
+              class="btn-soft px-4 py-2 rounded-xl text-xs sm:text-sm font-bold cursor-pointer"
+            >
+              🔁 Replay Story
+            </button>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Bottom Touch / Keyboard Helper & Action Controls -->
+    <footer
+      id="bottom-controls"
+      class="hide-in-keepsake flex items-center justify-between gap-3 px-1"
+    >
+      <div class="flex items-center gap-2">
+        <button
+          id="walk-left-btn"
+          type="button"
+          class="pad-btn w-14 h-12 sm:w-16 sm:h-12 rounded-2xl text-lg font-bold flex items-center justify-center cursor-pointer"
+          aria-label="Walk Left"
+        >
+          ◀
+        </button>
+        <button
+          id="walk-right-btn"
+          type="button"
+          class="pad-btn w-14 h-12 sm:w-16 sm:h-12 rounded-2xl text-lg font-bold flex items-center justify-center cursor-pointer"
+          aria-label="Walk Right"
+        >
+          ▶
+        </button>
+      </div>
+
+      <div id="status-hint" class="text-center text-xs sm:text-sm font-bold text-pink-100 px-2 truncate">
+        Use ◀ ▶ / Arrow Keys, tap the scene, or tap Interact!
+      </div>
+
+      <button
+        id="primary-action-btn"
+        type="button"
+        class="btn-rose px-4 sm:px-5 h-12 rounded-2xl text-xs sm:text-sm font-bold flex items-center gap-1.5 cursor-pointer shrink-0"
+      >
+        <span>✨</span>
+        <span id="primary-action-label">Interact</span>
+      </button>
+    </footer>
+  </div>
+
+  <script>
+    /* =========================================================================
+       1. STORY DATA & CUSTOMIZABLE NAMES / MESSAGES
+       ========================================================================= */
+    const STORY_DATA = {
+      guyName: "Jahid",
+      girlName: "Ifnat",
+      chapter1: {
+        signTop: "YEARS APART",
+        signBottom: "FINALLY TOGETHER",
+        guyHugLine: "After all these years... I'm finally right in front of you!",
+        girlHugLine: "You're really here! I never want to let go of this hug!"
+      },
+      chapter2: {
+        bouquets: [
+          {
+            id: "roses",
+            name: "Velvet Red Roses",
+            emoji: "🌹",
+            petal: "#e11d48",
+            accent: "#fda4af",
+            note: "Timeless love for my favorite person"
+          },
+          {
+            id: "sunflowers",
+            name: "Golden Sunflowers",
+            emoji: "🌻",
+            petal: "#f59e0b",
+            accent: "#fde047",
+            note: "As bright and warm as your smile"
+          },
+          {
+            id: "tulips",
+            name: "Sweet Pink Tulips",
+            emoji: "🌷",
+            petal: "#ec4899",
+            accent: "#fbcfe8",
+            note: "Soft, joyful, and full of heart"
+          }
+        ],
+        giftLine: "I picked these out just for you—happy birthday, my love!",
+        joyLine: "They're gorgeous! Thank you so much! 💕"
+      },
+      chapter3: {
+        treats: [
+          { id: "sandwiches", name: "Heart Sandwiches", emoji: "🥪" },
+          { id: "strawberries", name: "Fresh Strawberries", emoji: "🍓" },
+          { id: "croissants", name: "Warm Croissants", emoji: "🥐" },
+          { id: "matcha", name: "Iced Matcha", emoji: "🧋" },
+          { id: "cake", name: "Birthday Cake", emoji: "🎂" }
+        ],
+        picnicLine: "The best birthday lunch—just you, me, and the calm lake together."
+      },
+      finale: {
+        para1:
+          "Through every mile, every countdown, and every year apart, my heart kept waiting for this day—standing beside you on your birthday by the water.",
+        para2:
+          "Wishing you a year filled with peace, laughter, bright mornings, and every happiness you deserve. Happy birthday, Ifnat!",
+        signoffPrefix: "Always yours,"
+      }
+    };
+
+    /* =========================================================================
+       2. SAFE WEB AUDIO MUSIC-BOX CHIME ENGINE (NO EXTERNAL AUDIO FILES)
+       ========================================================================= */
+    const ChimeAudio = (() => {
+      let enabled = true;
+      let ctx = null;
+      let lastStepMs = 0;
+
+      function ensureContext() {
+        if (!enabled) return null;
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return null;
+        try {
+          if (!ctx) {
+            ctx = new AudioCtx();
+          }
+          if (ctx.state === "suspended") {
+            ctx.resume().catch(() => {});
+          }
+          return ctx;
+        } catch (err) {
+          return null;
+        }
+      }
+
+      function toneAt(freq, startOffsetSec, durationSec, gainPeak, type = "sine") {
+        const audioCtx = ensureContext();
+        if (!audioCtx) return;
+        try {
+          const now = audioCtx.currentTime + Math.max(0, startOffsetSec);
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.exponentialRampToValueAtTime(Math.max(0.0002, gainPeak), now + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + durationSec);
+
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + durationSec + 0.02);
+        } catch (err) {
+          // Ignore audio errors safely
+        }
+      }
+
+      function step() {
+        const nowMs = performance.now();
+        if (nowMs - lastStepMs < 240) return;
+        lastStepMs = nowMs;
+        toneAt(392.0, 0, 0.07, 0.02, "triangle");
+      }
+
+      function chime() {
+        toneAt(523.25, 0.0, 0.22, 0.06, "sine");
+        toneAt(659.25, 0.08, 0.24, 0.06, "sine");
+        toneAt(783.99, 0.16, 0.35, 0.065, "sine");
+      }
+
+      function hug() {
+        const notes = [349.23, 440.0, 523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((n, idx) => toneAt(n, idx * 0.1, 0.28, 0.06, "sine"));
+      }
+
+      function birthday() {
+        // Gentle music-box "Happy Birthday" opening notes
+        toneAt(523.25, 0.0, 0.2, 0.065, "sine");
+        toneAt(523.25, 0.22, 0.2, 0.065, "sine");
+        toneAt(587.33, 0.44, 0.3, 0.065, "sine");
+        toneAt(523.25, 0.78, 0.3, 0.065, "sine");
+        toneAt(698.46, 1.12, 0.32, 0.065, "sine");
+        toneAt(659.25, 1.48, 0.45, 0.065, "sine");
+      }
+
+      function toggle() {
+        enabled = !enabled;
+        if (enabled) {
+          chime();
+        }
+        return enabled;
+      }
+
+      return { step, chime, hug, birthday, toggle };
+    })();
+
+    /* =========================================================================
+       3. DETERMINISTIC STORY STATE & TIMER MANAGER (NO STUCK TIMERS)
+       ========================================================================= */
+    const STAGE_W = 960;
+    const STAGE_H = 540;
+
+    const state = {
+      chapter: 0, // 0=Title, 1=Airport, 2=Flowers, 3=Picnic, 4=Finale
+      phase: "title",
+      // Chapter 1 phases: "walk" | "hug_guy" | "hug_girl" | "ready_next"
+      // Chapter 2 phases: "walk" | "shop" | "gift_give" | "gift_joy" | "ready_next"
+      // Chapter 3 phases: "walk" | "unpack" | "lunch" | "candle_unlit" | "candle_lit" | "ready_next"
+      // Chapter 4 phases: "finale"
+      elapsed: 0,
+      phaseTimer: 0,
+      targetX: null,
+      keys: { left: false, right: false },
+      guy: {
+        x: 155,
+        y: 434,
+        facing: 1,
+        walkPhase: 0,
+        arm: "idle",
+        sitting: false,
+        happyEyes: false
+      },
+      girl: {
+        x: 760,
+        y: 434,
+        facing: -1,
+        walkPhase: 0,
+        arm: "wave",
+        sitting: false,
+        jumpY: 0,
+        happyEyes: false
+      },
+      bouquet: null,
+      servedTreats: [],
+      candleLit: false,
+      candleBlown: false,
+      dialogue: null, // { speaker, text, color }
+      particles: [],
+      coins: [],
+      keepsake: false
+    };
+
+    function spawnHearts(x, y, count = 16) {
+      const colors = ["#ff5c93", "#fb7185", "#f472b6", "#f43f5e", "#facc15"];
+      for (let i = 0; i < count; i++) {
+        const angle = -Math.PI / 2 + (Math.random() - 0.5) * 2.2;
+        const speed = 55 + Math.random() * 105;
+        state.particles.push({
+          x: x + (Math.random() - 0.5) * 28,
+          y: y + (Math.random() - 0.5) * 18,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 20,
+          size: 8 + Math.random() * 7,
+          color: colors[i % colors.length],
+          life: 1.4 + Math.random() * 0.7,
+          maxLife: 2.1,
+          isHeart: i % 4 !== 0
+        });
+      }
+    }
+
+    function spawnCoins(x, y) {
+      for (let i = 0; i < 6; i++) {
+        state.coins.push({
+          x: x + (Math.random() - 0.5) * 24,
+          y,
+          vx: (Math.random() - 0.5) * 45,
+          vy: -95 - Math.random() * 40,
+          life: 1.05
+        });
+      }
+    }
+
+    function setBubble(speaker, text, color) {
+      state.dialogue = { speaker, text, color };
+    }
+
+    function clearBubble() {
+      state.dialogue = null;
+    }
+
+    function setHint(text) {
+      const el = document.getElementById("status-hint");
+      if (el) el.textContent = text;
+    }
+
+    function configureBanner(kicker, copy, emoji, actionLabel, advanceLabel = null) {
+      document.getElementById("objective-kicker").textContent = kicker;
+      document.getElementById("objective-copy").textContent = copy;
+      document.getElementById("objective-emoji").textContent = emoji;
+      document.getElementById("primary-action-label").textContent = actionLabel;
+
+      const advBtn = document.getElementById("advance-chapter-btn");
+      if (advanceLabel) {
+        advBtn.textContent = advanceLabel;
+        advBtn.classList.remove("hidden");
+      } else {
+        advBtn.classList.add("hidden");
+      }
+
+      document.querySelectorAll(".chapter-pill").forEach((pill) => {
+        const ch = Number(pill.dataset.chapter);
+        if (ch === state.chapter) {
+          pill.className = "chapter-pill px-3 py-1 rounded-full text-xs font-bold bg-pink-500 text-white shadow";
+        } else if (ch < state.chapter) {
+          pill.className = "chapter-pill px-3 py-1 rounded-full text-xs font-bold bg-pink-200 text-pink-900";
+        } else {
+          pill.className = "chapter-pill px-3 py-1 rounded-full text-xs font-bold bg-white/15 text-pink-100 border border-pink-200/30";
+        }
+      });
+    }
+
+    function hideOverlays() {
+      document.getElementById("title-modal").classList.add("hidden");
+      document.getElementById("flower-modal").classList.add("hidden");
+      document.getElementById("picnic-tray").classList.add("hidden");
+      document.getElementById("candle-card").classList.add("hidden");
+      document.getElementById("finale-modal").classList.add("hidden");
+    }
+
+    function showFeedback(msg) {
+      const box = document.getElementById("finale-feedback");
+      if (!box) return;
+      box.textContent = msg;
+      box.classList.remove("hidden");
+    }
+
+    /* =========================================================================
+       4. CHAPTER FLOW FUNCTIONS (SMOOTH, RELIABLE & NEVER STUCK)
+       ========================================================================= */
+    function enterChapter1() {
+      hideOverlays();
+      state.chapter = 1;
+      state.phase = "walk";
+      state.phaseTimer = 0;
+      state.targetX = null;
+      clearBubble();
+
+      state.guy.x = 155;
+      state.guy.y = 434;
+      state.guy.facing = 1;
+      state.guy.arm = "idle";
+      state.guy.sitting = false;
+      state.guy.happyEyes = false;
+
+      state.girl.x = 760;
+      state.girl.y = 434;
+      state.girl.facing = -1;
+      state.girl.arm = "wave";
+      state.girl.sitting = false;
+      state.girl.jumpY = 0;
+      state.girl.happyEyes = false;
+
+      configureBanner(
+        "Chapter 1 • Airport Reunion",
+        `Walk ${STORY_DATA.guyName} across the terminal to hug ${STORY_DATA.girlName}!`,
+        "✈️",
+        "Walk to Her"
+      );
+      setHint(`Tap ◀ / ▶, tap near ${STORY_DATA.girlName}, or tap Interact!`);
+    }
+
+    function beginHugSequence() {
+      if (state.chapter !== 1 || state.phase !== "walk") return;
+      state.phase = "hug_guy";
+      state.phaseTimer = 0;
+      state.targetX = null;
+      state.keys.left = false;
+      state.keys.right = false;
+
+      state.guy.x = state.girl.x - 30;
+      state.guy.facing = 1;
+      state.girl.facing = -1;
+      state.guy.arm = "hug";
+      state.girl.arm = "hug";
+      state.guy.happyEyes = true;
+      state.girl.happyEyes = true;
+
+      ChimeAudio.hug();
+      spawnHearts((state.guy.x + state.girl.x) / 2, state.guy.y - 88, 24);
+      setBubble(STORY_DATA.guyName, STORY_DATA.chapter1.guyHugLine, "#3b82f6");
+
+      configureBanner(
+        "Chapter 1 • Reunited at Last!",
+        "Sharing a warm hug after years apart...",
+        "🤗",
+        "Next: Flower Stand →",
+        "Next: Flower Stand →"
+      );
+      setHint("Tap 'Next: Flower Stand →' anytime to continue!");
+    }
+
+    function finishChapter1Ready() {
+      if (state.chapter !== 1) return;
+      state.phase = "ready_next";
+      configureBanner(
+        "Chapter 1 Complete • Ready for Chapter 2",
+        `Tap "Next: Flower Stand →" to walk into town with ${STORY_DATA.girlName}!`,
+        "🌸",
+        "Next: Flower Stand →",
+        "Next: Flower Stand →"
+      );
+      setHint("Tap 'Next: Flower Stand →' to head to the flower stand!");
+    }
+
+    function enterChapter2() {
+      hideOverlays();
+      state.chapter = 2;
+      state.phase = "walk";
+      state.phaseTimer = 0;
+      state.targetX = null;
+      state.bouquet = null;
+      clearBubble();
+
+      state.guy.x = 180;
+      state.guy.y = 434;
+      state.guy.facing = 1;
+      state.guy.arm = "idle";
+      state.guy.sitting = false;
+      state.guy.happyEyes = false;
+
+      state.girl.x = 122;
+      state.girl.y = 434;
+      state.girl.facing = 1;
+      state.girl.arm = "idle";
+      state.girl.sitting = false;
+      state.girl.jumpY = 0;
+      state.girl.happyEyes = false;
+
+      configureBanner(
+        "Chapter 2 • The Flower Stand",
+        `Walk to the flower stand on the right to pick a bouquet for ${STORY_DATA.girlName}!`,
+        "💐",
+        "Go to Stand"
+      );
+      setHint("Walk right to the wooden flower stand!");
+    }
+
+    function openFlowerModal() {
+      if (state.chapter !== 2) return;
+      state.phase = "shop";
+      state.targetX = null;
+      state.keys.left = false;
+      state.keys.right = false;
+
+      document.getElementById("flower-picker-heading").textContent =
+        `Choose a Birthday Bouquet for ${STORY_DATA.girlName}!`;
+
+      const grid = document.getElementById("bouquet-grid");
+      grid.innerHTML = STORY_DATA.chapter2.bouquets
+        .map(
+          (item) => `
+            <button
+              type="button"
+              data-bouquet="${item.id}"
+              class="btn-soft rounded-2xl p-3 text-center flex flex-col items-center gap-1 cursor-pointer"
+            >
+              <span class="text-3xl">${item.emoji}</span>
+              <span class="text-sm font-bold text-pink-950">${escapeText(item.name)}</span>
+              <span class="text-[11px] text-pink-900/75 leading-snug">${escapeText(item.note)}</span>
+              <span class="mt-1 px-3 py-1 rounded-full bg-pink-500 text-white text-[11px] font-bold">
+                Pick Bouquet 💕
+              </span>
+            </button>
+          `
+        )
+        .join("");
+
+      grid.querySelectorAll("[data-bouquet]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const picked = STORY_DATA.chapter2.bouquets.find((b) => b.id === btn.dataset.bouquet);
+          if (picked) {
+            giftSelectedBouquet(picked);
+          }
+        });
+      });
+
+      document.getElementById("flower-modal").classList.remove("hidden");
+    }
+
+    function giftSelectedBouquet(bouquet) {
+      document.getElementById("flower-modal").classList.add("hidden");
+      state.bouquet = bouquet;
+      state.phase = "gift_give";
+      state.phaseTimer = 0;
+
+      state.guy.x = 615;
+      state.girl.x = 535;
+      state.guy.facing = -1;
+      state.girl.facing = 1;
+      state.guy.arm = "give";
+      state.girl.arm = "cheer";
+      state.guy.happyEyes = true;
+      state.girl.happyEyes = true;
+
+      ChimeAudio.chime();
+      spawnCoins(685, 340);
+      setBubble(STORY_DATA.guyName, STORY_DATA.chapter2.giftLine, "#3b82f6");
+
+      configureBanner(
+        "Chapter 2 • A Birthday Bouquet!",
+        `${STORY_DATA.guyName} gifts the ${bouquet.name} to ${STORY_DATA.girlName}!`,
+        bouquet.emoji,
+        "Next: Lakeside Picnic →",
+        "Next: Lakeside Picnic →"
+      );
+      setHint("Tap 'Next: Lakeside Picnic →' anytime to continue!");
+    }
+
+    function showGirlBouquetJoy() {
+      if (state.chapter !== 2) return;
+      state.phase = "gift_joy";
+      state.phaseTimer = 0;
+      state.guy.arm = "idle";
+      state.girl.arm = "hold_bouquet";
+      state.girl.jumpY = 22;
+
+      ChimeAudio.hug();
+      spawnHearts(state.girl.x, state.girl.y - 95, 22);
+      setBubble(STORY_DATA.girlName, STORY_DATA.chapter2.joyLine, "#ec4899");
+    }
+
+    function finishChapter2Ready() {
+      if (state.chapter !== 2) return;
+      state.phase = "ready_next";
+      configureBanner(
+        "Chapter 2 Complete • Ready for the Lake!",
+        `Tap "Next: Lakeside Picnic →" for a sunny picnic by the lake!`,
+        "🏞️",
+        "Next: Lakeside Picnic →",
+        "Next: Lakeside Picnic →"
+      );
+      setHint("Tap 'Next: Lakeside Picnic →' to head to the lake!");
+    }
+
+    function enterChapter3() {
+      hideOverlays();
+      state.chapter = 3;
+      state.phase = "walk";
+      state.phaseTimer = 0;
+      state.targetX = null;
+      state.servedTreats = [];
+      state.candleLit = false;
+      state.candleBlown = false;
+      clearBubble();
+
+      state.guy.x = 155;
+      state.guy.y = 438;
+      state.guy.facing = 1;
+      state.guy.arm = "idle";
+      state.guy.sitting = false;
+      state.guy.happyEyes = false;
+
+      state.girl.x = 100;
+      state.girl.y = 438;
+      state.girl.facing = 1;
+      state.girl.arm = state.bouquet ? "hold_bouquet" : "idle";
+      state.girl.sitting = false;
+      state.girl.jumpY = 0;
+      state.girl.happyEyes = false;
+
+      configureBanner(
+        "Chapter 3 • Lakeside Picnic Lunch",
+        "Walk to the checkered picnic blanket beside the shimmering lake!",
+        "🧺",
+        "Sit on Blanket"
+      );
+      setHint("Walk right to the checkered picnic blanket!");
+    }
+
+    function seatAtPicnicBlanket() {
+      if (state.chapter !== 3 || state.phase !== "walk") return;
+      state.phase = "unpack";
+      state.phaseTimer = 0;
+      state.targetX = null;
+      state.keys.left = false;
+      state.keys.right = false;
+
+      state.guy.x = 365;
+      state.guy.y = 446;
+      state.guy.facing = 1;
+      state.guy.sitting = true;
+      state.guy.arm = "idle";
+
+      state.girl.x = 530;
+      state.girl.y = 446;
+      state.girl.facing = -1;
+      state.girl.sitting = true;
+      state.girl.arm = "idle";
+
+      ChimeAudio.chime();
+      renderPicnicBasket();
+      document.getElementById("picnic-tray").classList.remove("hidden");
+
+      configureBanner(
+        "Chapter 3 • Unpack the Basket",
+        "Tap all 5 treats in the basket below to set them on the blanket!",
+        "🍓",
+        "Serve Treats"
+      );
+      setHint("Tap each treat in the basket tray to serve it!");
+    }
+
+    function renderPicnicBasket() {
+      const grid = document.getElementById("picnic-items-grid");
+      const pill = document.getElementById("picnic-progress-pill");
+      const treats = STORY_DATA.chapter3.treats;
+      pill.textContent = `${state.servedTreats.length} / ${treats.length} Served`;
+
+      grid.innerHTML = treats
+        .map((treat) => {
+          const done = state.servedTreats.includes(treat.id);
+          return `
+            <button
+              type="button"
+              data-treat="${treat.id}"
+              ${done ? "disabled" : ""}
+              class="rounded-xl px-1.5 py-2 text-center flex flex-col items-center justify-center border-2 transition cursor-pointer ${
+                done
+                  ? "bg-emerald-100 border-emerald-300 text-emerald-800 opacity-70 cursor-default"
+                  : "bg-white hover:bg-amber-50 border-amber-200 text-amber-950 active:scale-95"
+              }"
+            >
+              <span class="text-xl sm:text-2xl">${treat.emoji}</span>
+              <span class="text-[10px] font-bold leading-tight mt-0.5 truncate w-full">
+                ${done ? "Served ✓" : escapeText(treat.name.split(" ")[0])}
+              </span>
+            </button>
+          `;
+        })
+        .join("");
+
+      grid.querySelectorAll("[data-treat]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          if (state.servedTreats.includes(btn.dataset.treat)) return;
+          state.servedTreats.push(btn.dataset.treat);
+          ChimeAudio.chime();
+          spawnHearts(448, 430, 8);
+          renderPicnicBasket();
+
+          if (state.servedTreats.length === treats.length) {
+            document.getElementById("picnic-tray").classList.add("hidden");
+            startPicnicLunchMoment();
+          }
+        });
+      });
+    }
+
+    function startPicnicLunchMoment() {
+      if (state.chapter !== 3) return;
+      state.phase = "lunch";
+      state.phaseTimer = 0;
+      state.guy.happyEyes = true;
+      state.girl.happyEyes = true;
+      ChimeAudio.hug();
+      spawnHearts(448, 392, 18);
+      setBubble(STORY_DATA.girlName, STORY_DATA.chapter3.picnicLine, "#ec4899");
+
+      configureBanner(
+        "Chapter 3 • Lakeside Lunch",
+        "Enjoying birthday treats together beside the water...",
+        "🥪",
+        "Light Candle"
+      );
+    }
+
+    function showCandleControls() {
+      if (state.chapter !== 3) return;
+      state.phase = "candle_unlit";
+      state.phaseTimer = 0;
+      const card = document.getElementById("candle-card");
+      const status = document.getElementById("candle-status-text");
+      const btn = document.getElementById("candle-action-btn");
+      status.textContent = `🎂 Light ${STORY_DATA.girlName}'s birthday candle on the cake!`;
+      btn.textContent = "🕯️ Light Birthday Candle";
+      card.classList.remove("hidden");
+
+      configureBanner(
+        "Chapter 3 • Birthday Cake",
+        `Light ${STORY_DATA.girlName}'s birthday candle and make a wish!`,
+        "🎂",
+        "Light Candle"
+      );
+    }
+
+    function advanceCandleStep() {
+      if (state.chapter !== 3) return;
+      const card = document.getElementById("candle-card");
+      const status = document.getElementById("candle-status-text");
+      const btn = document.getElementById("candle-action-btn");
+
+      if (!state.candleLit && !state.candleBlown) {
+        state.candleLit = true;
+        state.phase = "candle_lit";
+        ChimeAudio.birthday();
+        spawnHearts(448, 412, 16);
+        status.textContent = `✨ Make a wish, ${STORY_DATA.girlName}, and blow out the candle!`;
+        btn.textContent = "🌬️ Blow Out Candle";
+        configureBanner(
+          "Chapter 3 • Make a Wish",
+          "Tap 'Blow Out Candle' or tap the cake on the blanket!",
+          "🕯️",
+          "Blow Out Candle",
+          "To Birthday Card →"
+        );
+      } else if (state.candleLit) {
+        state.candleLit = false;
+        state.candleBlown = true;
+        state.phase = "ready_next";
+        state.phaseTimer = 0;
+        card.classList.add("hidden");
+        clearBubble();
+        ChimeAudio.hug();
+        spawnHearts(448, 375, 32);
+
+        configureBanner(
+          "Chapter 3 Complete • Wish Made!",
+          `Tap "To Birthday Card →" to open ${STORY_DATA.girlName}'s sunset birthday wish!`,
+          "🌅",
+          "To Birthday Card →",
+          "To Birthday Card →"
+        );
+        setHint("Tap 'To Birthday Card →' to open the birthday wish card!");
+      }
+    }
+
+    function enterFinale() {
+      hideOverlays();
+      state.chapter = 4;
+      state.phase = "finale";
+      state.phaseTimer = 0;
+      clearBubble();
+      document.getElementById("finale-feedback").classList.add("hidden");
+
+      document.getElementById("finale-title-text").textContent =
+        `Happy Birthday, ${STORY_DATA.girlName}! 🎂`;
+      document.getElementById("finale-para-one").textContent = STORY_DATA.finale.para1;
+      document.getElementById("finale-para-two").textContent = STORY_DATA.finale.para2;
+      document.getElementById("finale-signoff").textContent =
+        `${STORY_DATA.finale.signoffPrefix} ${STORY_DATA.guyName} 💕`;
+
+      document.getElementById("finale-modal").classList.remove("hidden");
+      ChimeAudio.birthday();
+      spawnHearts(480, 260, 28);
+
+      configureBanner(
+        "Finale • Happy Birthday Wish Card",
+        `Celebrating ${STORY_DATA.girlName}'s birthday by the lakeside sunset!`,
+        "🌅",
+        "Celebrate 🎉"
+      );
+      setHint("Use Keepsake View for a clean sunset postcard or Copy Wish to share!");
+    }
+
+    function returnToTitle() {
+      hideOverlays();
+      state.chapter = 0;
+      state.phase = "title";
+      state.keepsake = false;
+      document.body.classList.remove("keepsake-active");
+      document.getElementById("keepsake-btn").textContent = "📸 Keepsake View";
+      document.getElementById("title-modal").classList.remove("hidden");
+      configureBanner(
+        "Prologue • Welcome",
+        'Customize your names or tap "Start Our Story" to begin!',
+        "✨",
+        "Interact"
+      );
+      setHint("Use ◀ ▶ / Arrow Keys, tap the scene, or tap Interact!");
+    }
+
+    function advanceFromCurrentChapter() {
+      ChimeAudio.chime();
+      if (state.chapter === 1) {
+        enterChapter2();
+      } else if (state.chapter === 2) {
+        enterChapter3();
+      } else if (state.chapter === 3) {
+        enterFinale();
+      } else if (state.chapter === 4) {
+        ChimeAudio.hug();
+        spawnHearts(320, 250, 20);
+        spawnHearts(640, 250, 20);
+      }
+    }
+
+    /* =========================================================================
+       5. 2D CANVAS RENDERING (SCENES, CHARACTERS, BOUQUETS, PICNIC & PARTICLES)
+       ========================================================================= */
+    const canvas = document.getElementById("story-canvas");
+    const ctx = canvas.getContext("2d");
+
+    function fitCanvasResolution() {
+      const wrapper = document.getElementById("stage-wrapper");
+      if (!wrapper || !canvas) return;
+      const rect = wrapper.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.max(320, Math.floor(rect.width * dpr));
+      canvas.height = Math.max(180, Math.floor(rect.height * dpr));
+    }
+
+    function roundedRect(x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    function drawHeartShape(x, y, size, color, alpha = 1) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.globalAlpha = Math.max(0, alpha);
+      ctx.fillStyle = color;
+      const s = size * 0.55;
+      ctx.beginPath();
+      ctx.moveTo(0, s * 0.65);
+      ctx.bezierCurveTo(-s * 1.25, -s * 0.45, -s * 0.65, -s * 1.5, 0, -s * 0.5);
+      ctx.bezierCurveTo(s * 0.65, -s * 1.5, s * 1.25, -s * 0.45, 0, s * 0.65);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawBouquet(x, y, bouquet, scale = 1) {
+      if (!bouquet) return;
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(scale, scale);
+
+      ctx.fillStyle = "#e7c697";
+      ctx.beginPath();
+      ctx.moveTo(-12, -14);
+      ctx.lineTo(12, -14);
+      ctx.lineTo(0, 14);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = "#ff5c93";
+      ctx.beginPath();
+      ctx.arc(0, 0, 4, 0, Math.PI * 2);
+      ctx.fill();
+
+      const buds = [
+        [-8, -18, true],
+        [0, -22, false],
+        [8, -18, true],
+        [-4, -13, false],
+        [5, -13, true]
+      ];
+      buds.forEach(([ox, oy, useAccent]) => {
+        ctx.fillStyle = useAccent ? bouquet.accent : bouquet.petal;
+        ctx.beginPath();
+        ctx.arc(ox, oy, 6, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      ctx.restore();
+    }
+
+    function drawFaceExpression(happyEyes) {
+      ctx.fillStyle = "rgba(255, 105, 145, 0.42)";
+      ctx.beginPath();
+      ctx.ellipse(9, -67, 4.5, 2.6, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = "#2b1622";
+      ctx.fillStyle = "#2b1622";
+      ctx.lineWidth = 2.2;
+
+      if (happyEyes) {
+        ctx.beginPath();
+        ctx.arc(8, -73, 3.2, Math.PI * 1.1, Math.PI * 1.9);
+        ctx.stroke();
+      } else {
+        ctx.beginPath();
+        ctx.arc(8, -73, 2.4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.beginPath();
+      ctx.arc(8, -66.5, 4.2, 0.15 * Math.PI, 0.85 * Math.PI);
+      ctx.stroke();
+    }
+
+    function drawPerson(person, role, label) {
+      const isGuy = role === "guy";
+      const bob = person.sitting ? 0 : Math.abs(Math.sin(person.walkPhase)) * 4;
+      const jump = isGuy ? 0 : person.jumpY;
+      const x = person.x;
+      const y = person.y - bob - jump;
+
+      ctx.save();
+      ctx.translate(x, y);
+
+      ctx.fillStyle = "rgba(35, 16, 48, 0.22)";
+      ctx.beginPath();
+      ctx.ellipse(0, 4 + bob + jump, 22, 6, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Name pill
+      ctx.save();
+      ctx.font = "bold 13px Fredoka, sans-serif";
+      const pillW = ctx.measureText(label).width + 18;
+      ctx.fillStyle = "rgba(255, 250, 252, 0.92)";
+      roundedRect(-pillW / 2, -118, pillW, 21, 10);
+      ctx.fill();
+      ctx.strokeStyle = isGuy ? "#93c5fd" : "#f9a8d4";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      ctx.fillStyle = isGuy ? "#1e3a8a" : "#831843";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(label, 0, -107.5);
+      ctx.restore();
+
+      ctx.scale(person.facing, 1);
+      const swing = person.sitting ? 0 : Math.sin(person.walkPhase) * 8;
+
+      if (isGuy) {
+        ctx.strokeStyle = "#2b3a55";
+        ctx.lineWidth = 8;
+        ctx.lineCap = "round";
+        if (person.sitting) {
+          ctx.beginPath();
+          ctx.moveTo(-4, -22);
+          ctx.lineTo(14, -18);
+          ctx.lineTo(22, -4);
+          ctx.stroke();
+        } else {
+          ctx.beginPath();
+          ctx.moveTo(-5, -24);
+          ctx.lineTo(-5 - swing, -2);
+          ctx.moveTo(5, -24);
+          ctx.lineTo(5 + swing, -2);
+          ctx.stroke();
+        }
+
+        ctx.fillStyle = "#4f7cac";
+        roundedRect(-14, -56, 28, 34, 10);
+        ctx.fill();
+
+        ctx.fillStyle = "#dbeafe";
+        ctx.beginPath();
+        ctx.arc(4, -54, 5, 0, Math.PI);
+        ctx.fill();
+
+        ctx.fillStyle = "#fbd3b6";
+        ctx.beginPath();
+        ctx.arc(0, -72, 18, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "#4a2c2a";
+        ctx.beginPath();
+        ctx.arc(-1, -76, 19, Math.PI * 0.92, Math.PI * 2.08);
+        ctx.quadraticCurveTo(15, -88, 6, -80);
+        ctx.quadraticCurveTo(0, -86, -8, -79);
+        ctx.closePath();
+        ctx.fill();
+
+        drawFaceExpression(person.happyEyes);
+
+        ctx.strokeStyle = "#3b6594";
+        ctx.lineWidth = 7;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        if (person.arm === "hug") {
+          ctx.moveTo(2, -48);
+          ctx.quadraticCurveTo(20, -52, 28, -44);
+        } else if (person.arm === "give") {
+          ctx.moveTo(2, -48);
+          ctx.lineTo(24, -42);
+        } else {
+          ctx.moveTo(0, -48);
+          ctx.lineTo(-swing * 0.7, -28);
+        }
+        ctx.stroke();
+
+        if (person.arm === "give" && state.bouquet) {
+          drawBouquet(28, -42, state.bouquet, 0.95);
+        }
+      } else {
+        ctx.fillStyle = "#3b1f2b";
+        roundedRect(-19, -82, 34, 46, 14);
+        ctx.fill();
+
+        ctx.strokeStyle = "#f7c9ac";
+        ctx.lineWidth = 7;
+        ctx.lineCap = "round";
+        if (person.sitting) {
+          ctx.beginPath();
+          ctx.moveTo(-4, -20);
+          ctx.lineTo(14, -17);
+          ctx.lineTo(21, -4);
+          ctx.stroke();
+        } else {
+          ctx.beginPath();
+          ctx.moveTo(-5, -22);
+          ctx.lineTo(-5 - swing, -2);
+          ctx.moveTo(5, -22);
+          ctx.lineTo(5 + swing, -2);
+          ctx.stroke();
+        }
+
+        ctx.fillStyle = "#ff6f9c";
+        ctx.beginPath();
+        ctx.moveTo(-11, -55);
+        ctx.lineTo(11, -55);
+        ctx.lineTo(18, -18);
+        ctx.lineTo(-18, -18);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = "#fff1f5";
+        ctx.fillRect(-12, -41, 24, 4);
+
+        ctx.fillStyle = "#fbd3b6";
+        ctx.beginPath();
+        ctx.arc(0, -72, 17.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "#3b1f2b";
+        ctx.beginPath();
+        ctx.arc(0, -75, 18.5, Math.PI, Math.PI * 2);
+        ctx.lineTo(14, -67);
+        ctx.quadraticCurveTo(4, -74, -4, -67);
+        ctx.quadraticCurveTo(-11, -73, -15, -66);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = "#fde047";
+        ctx.beginPath();
+        ctx.arc(-10, -80, 3.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        drawFaceExpression(person.happyEyes);
+
+        ctx.strokeStyle = "#fbd3b6";
+        ctx.lineWidth = 6.5;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        if (person.arm === "hug") {
+          ctx.moveTo(2, -48);
+          ctx.quadraticCurveTo(19, -54, 27, -46);
+        } else if (person.arm === "wave" || person.arm === "cheer") {
+          const waveY = Math.sin(state.elapsed * 7) * 5;
+          ctx.moveTo(4, -48);
+          ctx.lineTo(18, -64 + waveY);
+        } else if (person.arm === "hold_bouquet") {
+          ctx.moveTo(2, -48);
+          ctx.lineTo(16, -40);
+        } else {
+          ctx.moveTo(0, -48);
+          ctx.lineTo(-swing * 0.7, -29);
+        }
+        ctx.stroke();
+
+        if (person.arm === "hold_bouquet" && state.bouquet) {
+          drawBouquet(20, -40, state.bouquet, 0.95);
+        }
+      }
+
+      ctx.restore();
+    }
+
+    function drawDialogueBox(x, y, speaker, text, color) {
+      ctx.save();
+      ctx.font = "bold 14px Fredoka, sans-serif";
+      const maxW = 310;
+      const words = text.split(" ");
+      const lines = [];
+      let line = "";
+      for (const word of words) {
+        const test = line ? `${line} ${word}` : word;
+        if (ctx.measureText(test).width > maxW - 28) {
+          lines.push(line);
+          line = word;
+        } else {
+          line = test;
+        }
+      }
+      if (line) lines.push(line);
+
+      const w = Math.min(maxW, Math.max(165, ...lines.map((l) => ctx.measureText(l).width + 32)));
+      const h = 34 + lines.length * 19;
+      const bx = Math.max(20, Math.min(STAGE_W - w - 20, x - w / 2));
+      const by = Math.max(20, y - h);
+
+      ctx.fillStyle = "rgba(255, 251, 253, 0.96)";
+      roundedRect(bx, by, w, h, 16);
+      ctx.fill();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+
+      ctx.fillStyle = "rgba(255, 251, 253, 0.96)";
+      ctx.beginPath();
+      ctx.moveTo(x - 8, by + h);
+      ctx.lineTo(x + 8, by + h);
+      ctx.lineTo(x, by + h + 10);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = color;
+      ctx.font = "bold 11px Fredoka, sans-serif";
+      ctx.textAlign = "left";
+      ctx.fillText(speaker.toUpperCase(), bx + 14, by + 18);
+
+      ctx.fillStyle = "#3a1c2e";
+      ctx.font = "600 13.5px Fredoka, sans-serif";
+      lines.forEach((rowText, idx) => {
+        ctx.fillText(rowText, bx + 14, by + 37 + idx * 19);
+      });
+
+      ctx.restore();
+    }
+
+    function drawTerminalScene() {
+      const wall = ctx.createLinearGradient(0, 0, 0, 425);
+      wall.addColorStop(0, "#fde68a");
+      wall.addColorStop(0.55, "#fef3c7");
+      wall.addColorStop(1, "#fed7aa");
+      ctx.fillStyle = wall;
+      ctx.fillRect(0, 0, STAGE_W, 425);
+
+      for (let i = 0; i < 3; i++) {
+        const wx = 55 + i * 300;
+        const wy = 48;
+        const ww = 250;
+        const wh = 215;
+
+        const sky = ctx.createLinearGradient(0, wy, 0, wy + wh);
+        sky.addColorStop(0, "#7dd3fc");
+        sky.addColorStop(1, "#bae6fd");
+        ctx.fillStyle = sky;
+        roundedRect(wx, wy, ww, wh, 14);
+        ctx.fill();
+
+        const drift = ((state.elapsed * 12 + i * 70) % (ww + 60)) - 30;
+        ctx.fillStyle = "rgba(255, 255, 255, 0.85)";
+        ctx.beginPath();
+        ctx.arc(wx + drift, wy + 68, 18, 0, Math.PI * 2);
+        ctx.arc(wx + drift + 18, wy + 64, 22, 0, Math.PI * 2);
+        ctx.arc(wx + drift + 36, wy + 70, 16, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = "#92400e";
+        ctx.lineWidth = 5;
+        roundedRect(wx, wy, ww, wh, 14);
+        ctx.stroke();
+      }
+
+      ctx.fillStyle = "#1e1b4b";
+      roundedRect(350, 74, 260, 88, 12);
+      ctx.fill();
+      ctx.strokeStyle = "#f59e0b";
+      ctx.lineWidth = 3;
+      roundedRect(350, 74, 260, 88, 12);
+      ctx.stroke();
+
+      ctx.fillStyle = "#fde047";
+      ctx.font = "bold 14px Fredoka, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(`✈ ${STORY_DATA.chapter1.signTop}`, 480, 104);
+      ctx.fillStyle = "#fda4af";
+      ctx.font = "bold 16px Fredoka, sans-serif";
+      ctx.fillText(`♥ ${STORY_DATA.chapter1.signBottom}`, 480, 134);
+
+      [92, 868].forEach((px) => {
+        ctx.fillStyle = "#ea580c";
+        roundedRect(px - 16, 390, 32, 30, 6);
+        ctx.fill();
+        ctx.fillStyle = "#16a34a";
+        ctx.beginPath();
+        ctx.ellipse(px - 8, 376, 8, 18, -0.35, 0, Math.PI * 2);
+        ctx.ellipse(px + 8, 376, 8, 18, 0.35, 0, Math.PI * 2);
+        ctx.ellipse(px, 370, 8, 22, 0, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      ctx.fillStyle = "#b45309";
+      roundedRect(235, 382, 135, 12, 5);
+      ctx.fill();
+      ctx.fillRect(250, 394, 10, 28);
+      ctx.fillRect(345, 394, 10, 28);
+
+      ctx.fillStyle = "#f5d0fe";
+      ctx.fillRect(0, 422, STAGE_W, STAGE_H - 422);
+      ctx.fillStyle = "#e879f9";
+      ctx.globalAlpha = 0.16;
+      for (let tx = 0; tx < STAGE_W; tx += 64) {
+        ctx.fillRect(tx, 422, 32, STAGE_H - 422);
+      }
+      ctx.globalAlpha = 1;
+
+      ctx.fillStyle = "#0284c7";
+      roundedRect(state.guy.x - 42, state.guy.y - 36, 22, 32, 6);
+      ctx.fill();
+      ctx.strokeStyle = "#334155";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(state.guy.x - 31, state.guy.y - 36);
+      ctx.lineTo(state.guy.x - 31, state.guy.y - 50);
+      ctx.stroke();
+    }
+
+    function drawFlowerPlazaScene() {
+      const sky = ctx.createLinearGradient(0, 0, 0, 425);
+      sky.addColorStop(0, "#bae6fd");
+      sky.addColorStop(0.6, "#fef9c3");
+      sky.addColorStop(1, "#fed7aa");
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, STAGE_W, 425);
+
+      ctx.fillStyle = "#fde68a";
+      roundedRect(65, 165, 190, 260, 12);
+      ctx.fill();
+      ctx.fillStyle = "#fda4af";
+      ctx.beginPath();
+      ctx.moveTo(50, 168);
+      ctx.lineTo(160, 105);
+      ctx.lineTo(270, 168);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = "#78350f";
+      ctx.fillRect(320, 270, 24, 155);
+      ctx.fillStyle = "#4ade80";
+      ctx.beginPath();
+      ctx.arc(332, 245, 65, 0, Math.PI * 2);
+      ctx.arc(290, 270, 45, 0, Math.PI * 2);
+      ctx.arc(372, 270, 45, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = "#d6d3d1";
+      ctx.fillRect(0, 422, STAGE_W, STAGE_H - 422);
+      ctx.fillStyle = "#a8a29e";
+      for (let row = 0; row < 4; row++) {
+        for (let col = 0; col < 18; col++) {
+          roundedRect(col * 56 + (row % 2) * 26, 428 + row * 26, 46, 18, 7);
+          ctx.fill();
+        }
+      }
+
+      const sx = 645;
+      const sy = 250;
+      ctx.fillStyle = "#78350f";
+      ctx.fillRect(sx + 12, sy + 20, 12, 152);
+      ctx.fillRect(sx + 176, sy + 20, 12, 152);
+
+      ctx.fillStyle = "#b45309";
+      roundedRect(sx, sy + 105, 200, 68, 10);
+      ctx.fill();
+
+      ctx.fillStyle = "#fffbeb";
+      roundedRect(sx + 36, sy + 118, 128, 30, 8);
+      ctx.fill();
+      ctx.fillStyle = "#9d174d";
+      ctx.font = "bold 13px Fredoka, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("🌸 FLOWER SHOP 🌸", sx + 100, sy + 137);
+
+      const colors = ["#e11d48", "#f59e0b", "#ec4899", "#a855f7"];
+      colors.forEach((col, i) => {
+        const bx = sx + 28 + i * 46;
+        ctx.fillStyle = "#e7e5e4";
+        ctx.fillRect(bx - 12, sy + 82, 24, 24);
+        ctx.fillStyle = col;
+        ctx.beginPath();
+        ctx.arc(bx - 5, sy + 76, 8, 0, Math.PI * 2);
+        ctx.arc(bx + 5, sy + 76, 8, 0, Math.PI * 2);
+        ctx.arc(bx, sy + 69, 9, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      const stripes = 6;
+      const stripeW = 216 / stripes;
+      for (let i = 0; i < stripes; i++) {
+        ctx.fillStyle = i % 2 === 0 ? "#fb7185" : "#fff1f2";
+        roundedRect(sx - 8 + i * stripeW, sy, stripeW + 2, 34, 6);
+        ctx.fill();
+      }
+    }
+
+    function drawLakesideScene(sunset) {
+      const sky = ctx.createLinearGradient(0, 0, 0, 290);
+      if (sunset) {
+        sky.addColorStop(0, "#7c3aed");
+        sky.addColorStop(0.45, "#fb7185");
+        sky.addColorStop(1, "#fde047");
+      } else {
+        sky.addColorStop(0, "#7dd3fc");
+        sky.addColorStop(0.6, "#fef08a");
+        sky.addColorStop(1, "#fed7aa");
+      }
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, STAGE_W, 290);
+
+      ctx.fillStyle = sunset ? "#fef08a" : "#fffbeb";
+      ctx.beginPath();
+      ctx.arc(720, sunset ? 235 : 145, 44, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = sunset ? "#6d28d9" : "#86efac";
+      ctx.beginPath();
+      ctx.moveTo(0, 255);
+      ctx.quadraticCurveTo(220, 175, 480, 245);
+      ctx.quadraticCurveTo(730, 185, STAGE_W, 250);
+      ctx.lineTo(STAGE_W, 275);
+      ctx.lineTo(0, 275);
+      ctx.closePath();
+      ctx.fill();
+
+      const lake = ctx.createLinearGradient(0, 250, 0, 395);
+      if (sunset) {
+        lake.addColorStop(0, "#f472b6");
+        lake.addColorStop(1, "#4c1d95");
+      } else {
+        lake.addColorStop(0, "#38bdf8");
+        lake.addColorStop(1, "#0284c7");
+      }
+      ctx.fillStyle = lake;
+      ctx.fillRect(0, 250, STAGE_W, 145);
+
+      ctx.fillStyle = "rgba(255, 250, 205, 0.45)";
+      for (let r = 0; r < 8; r++) {
+        const rw = 65 - r * 5 + Math.sin(state.elapsed * 3 + r) * 8;
+        roundedRect(720 - rw / 2, 262 + r * 14, rw, 4, 2);
+        ctx.fill();
+      }
+
+      const duckX = 220 + Math.sin(state.elapsed * 0.45) * 90;
+      const duckY = 312 + Math.cos(state.elapsed * 2.2) * 2;
+      ctx.fillStyle = "#fef08a";
+      ctx.beginPath();
+      ctx.ellipse(duckX, duckY, 13, 8, 0, 0, Math.PI * 2);
+      ctx.arc(duckX + 9, duckY - 7, 6, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#f97316";
+      ctx.beginPath();
+      ctx.moveTo(duckX + 14, duckY - 7);
+      ctx.lineTo(duckX + 20, duckY - 5);
+      ctx.lineTo(duckX + 14, duckY - 3);
+      ctx.closePath();
+      ctx.fill();
+
+      const grass = ctx.createLinearGradient(0, 378, 0, STAGE_H);
+      grass.addColorStop(0, "#4ade80");
+      grass.addColorStop(1, "#16a34a");
+      ctx.fillStyle = grass;
+      ctx.fillRect(0, 380, STAGE_W, STAGE_H - 380);
+
+      ctx.fillStyle = "#78350f";
+      ctx.fillRect(805, 210, 30, 195);
+      ctx.fillStyle = "#22c55e";
+      ctx.beginPath();
+      ctx.arc(820, 185, 85, 0, Math.PI * 2);
+      ctx.arc(760, 215, 58, 0, Math.PI * 2);
+      ctx.arc(880, 215, 58, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Checkered blanket
+      const bx = 318;
+      const by = 418;
+      const bw = 260;
+      const bh = 66;
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(bx + 24, by);
+      ctx.lineTo(bx + bw - 24, by);
+      ctx.lineTo(bx + bw, by + bh);
+      ctx.lineTo(bx, by + bh);
+      ctx.closePath();
+      ctx.fillStyle = "#fff1f2";
+      ctx.fill();
+      ctx.clip();
+
+      const cols = 10;
+      const rows = 4;
+      const cw = bw / cols;
+      const ch = bh / rows;
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          if ((r + c) % 2 === 0) {
+            ctx.fillStyle = "#fb7185";
+            ctx.fillRect(bx + c * cw, by + r * ch, cw, ch);
+          }
+        }
+      }
+      ctx.restore();
+
+      ctx.fillStyle = "#b45309";
+      roundedRect(306, 412, 38, 26, 6);
+      ctx.fill();
+      ctx.strokeStyle = "#78350f";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(325, 412, 13, Math.PI, 0);
+      ctx.stroke();
+
+      if (state.bouquet) {
+        drawBouquet(578, 426, state.bouquet, 0.9);
+      }
+
+      const slots = [
+        { id: "sandwiches", x: 405, y: 444 },
+        { id: "strawberries", x: 492, y: 444 },
+        { id: "croissants", x: 418, y: 468 },
+        { id: "matcha", x: 482, y: 468 },
+        { id: "cake", x: 448, y: 452 }
+      ];
+
+      ctx.font = "24px Fredoka, sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+
+      slots.forEach((slot) => {
+        if (state.servedTreats.includes(slot.id)) {
+          const item = STORY_DATA.chapter3.treats.find((t) => t.id === slot.id);
+          if (!item) return;
+
+          ctx.fillStyle = "rgba(255,255,255,0.92)";
+          ctx.beginPath();
+          ctx.ellipse(slot.x, slot.y + 6, 16, 6, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillText(item.emoji, slot.x, slot.y - 2);
+
+          if (slot.id === "cake" && state.candleLit) {
+            const flicker = Math.sin(state.elapsed * 18) * 1.5;
+            ctx.fillStyle = "#fde047";
+            ctx.beginPath();
+            ctx.ellipse(slot.x + flicker * 0.4, slot.y - 22, 4, 7 + flicker * 0.3, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = "#f97316";
+            ctx.beginPath();
+            ctx.arc(slot.x, slot.y - 20, 2.2, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+      });
+    }
+
+    /* =========================================================================
+       6. SIMULATION LOOP & INPUT WIRING
+       ========================================================================= */
+    let lastTime = 0;
+
+    function tick(dt) {
+      state.elapsed += dt;
+      state.phaseTimer += dt;
+
+      if (state.girl.jumpY > 0) {
+        state.girl.jumpY = Math.max(0, state.girl.jumpY - 40 * dt);
+      }
+
+      // Deterministic cutscene progression without fragile nested timers
+      if (state.chapter === 1) {
+        if (state.phase === "hug_guy" && state.phaseTimer >= 2.0) {
+          state.phase = "hug_girl";
+          state.phaseTimer = 0;
+          spawnHearts((state.guy.x + state.girl.x) / 2, state.guy.y - 96, 16);
+          setBubble(STORY_DATA.girlName, STORY_DATA.chapter1.girlHugLine, "#ec4899");
+        } else if (state.phase === "hug_girl" && state.phaseTimer >= 2.0) {
+          finishChapter1Ready();
+        }
+      } else if (state.chapter === 2) {
+        if (state.phase === "gift_give" && state.phaseTimer >= 1.5) {
+          showGirlBouquetJoy();
+        } else if (state.phase === "gift_joy" && state.phaseTimer >= 1.8) {
+          finishChapter2Ready();
+        }
+      } else if (state.chapter === 3) {
+        if (state.phase === "lunch" && state.phaseTimer >= 2.1) {
+          showCandleControls();
+        }
+      }
+
+      if (state.phase === "walk") {
+        let dir = 0;
+        if (state.keys.left) dir -= 1;
+        if (state.keys.right) dir += 1;
+
+        if (dir !== 0) {
+          state.targetX = null;
+        } else if (state.targetX !== null) {
+          const delta = state.targetX - state.guy.x;
+          if (Math.abs(delta) > 6) {
+            dir = Math.sign(delta);
+          } else {
+            state.targetX = null;
+          }
+        }
+
+        const speed = 185;
+        if (dir !== 0) {
+          state.guy.x = Math.max(70, Math.min(STAGE_W - 70, state.guy.x + dir * speed * dt));
+          state.guy.facing = dir;
+          state.guy.walkPhase += dt * 11;
+          ChimeAudio.step();
+        } else {
+          state.guy.walkPhase = 0;
+        }
+
+        if (state.chapter === 2 || state.chapter === 3) {
+          const goalX = state.guy.x - state.guy.facing * 54;
+          const diff = goalX - state.girl.x;
+          if (Math.abs(diff) > 4) {
+            state.girl.x += Math.sign(diff) * Math.min(Math.abs(diff), 175 * dt);
+            state.girl.facing = Math.sign(diff);
+            state.girl.walkPhase += dt * 11;
+          } else {
+            state.girl.facing = state.guy.facing;
+            state.girl.walkPhase = 0;
+          }
+        }
+
+        if (state.chapter === 1 && Math.abs(state.guy.x - state.girl.x) <= 46) {
+          beginHugSequence();
+        } else if (state.chapter === 2 && state.guy.x >= 605) {
+          openFlowerModal();
+        } else if (state.chapter === 3 && Math.abs(state.guy.x - 448) <= 65) {
+          seatAtPicnicBlanket();
+        }
+      }
+
+      state.particles = state.particles.filter((p) => p.life > 0);
+      for (const p of state.particles) {
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.vy += 28 * dt;
+        p.life -= dt;
+      }
+
+      state.coins = state.coins.filter((c) => c.life > 0);
+      for (const c of state.coins) {
+        c.x += c.vx * dt;
+        c.y += c.vy * dt;
+        c.vy += 180 * dt;
+        c.life -= dt;
+      }
+    }
+
+    function drawFrame() {
+      ctx.save();
+      ctx.scale(canvas.width / STAGE_W, canvas.height / STAGE_H);
+
+      if (state.chapter === 0 || state.chapter === 1) {
+        drawTerminalScene();
+      } else if (state.chapter === 2) {
+        drawFlowerPlazaScene();
+      } else if (state.chapter === 3) {
+        drawLakesideScene(false);
+      } else {
+        drawLakesideScene(true);
+      }
+
+      drawPerson(state.girl, "girl", STORY_DATA.girlName);
+      drawPerson(state.guy, "guy", STORY_DATA.guyName);
+
+      for (const c of state.coins) {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, c.life);
+        ctx.fillStyle = "#facc15";
+        ctx.beginPath();
+        ctx.arc(c.x, c.y, 9, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "#b45309";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.fillStyle = "#92400e";
+        ctx.font = "bold 11px Fredoka, sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText("♥", c.x, c.y);
+        ctx.restore();
+      }
+
+      for (const p of state.particles) {
+        const alpha = Math.min(1, p.life / (p.maxLife * 0.45));
+        if (p.isHeart) {
+          drawHeartShape(p.x, p.y, p.size, p.color, alpha);
+        } else {
+          ctx.save();
+          ctx.globalAlpha = alpha;
+          ctx.fillStyle = "#fef08a";
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size * 0.35, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+
+      if (state.dialogue) {
+        const speakerX =
+          state.dialogue.speaker === STORY_DATA.guyName ? state.guy.x : state.girl.x;
+        drawDialogueBox(
+          speakerX,
+          state.guy.y - 135,
+          state.dialogue.speaker,
+          state.dialogue.text,
+          state.dialogue.color
+        );
+      }
+
+      ctx.restore();
+    }
+
+    function loop(timestamp) {
+      if (!lastTime) lastTime = timestamp;
+      const dt = Math.min(0.05, (timestamp - lastTime) / 1000);
+      lastTime = timestamp;
+
+      tick(dt);
+      drawFrame();
+      requestAnimationFrame(loop);
+    }
+
+    function escapeText(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function copyWishText(text) {
+      const box = document.createElement("textarea");
+      box.value = text;
+      box.setAttribute("readonly", "");
+      box.style.position = "fixed";
+      box.style.left = "-9999px";
+      document.body.appendChild(box);
+      box.select();
+      try {
+        document.execCommand("copy");
+        showFeedback("Birthday wish copied! Ready to paste and send to " + STORY_DATA.girlName + " 💕");
+      } catch (err) {
+        showFeedback("Select and copy the wish above to send to " + STORY_DATA.girlName + " 💕");
+      }
+      document.body.removeChild(box);
+    }
+
+    function handlePrimaryAction() {
+      if (state.chapter === 1) {
+        if (state.phase === "walk") {
+          state.targetX = state.girl.x - 36;
+        } else {
+          enterChapter2();
+        }
+      } else if (state.chapter === 2) {
+        if (state.phase === "walk") {
+          if (state.guy.x >= 560) {
+            openFlowerModal();
+          } else {
+            state.targetX = 612;
+          }
+        } else if (state.phase === "shop") {
+          return;
+        } else {
+          enterChapter3();
+        }
+      } else if (state.chapter === 3) {
+        if (state.phase === "walk") {
+          state.targetX = 448;
+        } else if (state.phase === "candle_unlit" || state.phase === "candle_lit") {
+          advanceCandleStep();
+        } else if (state.phase === "ready_next") {
+          enterFinale();
+        }
+      } else if (state.chapter === 4) {
+        ChimeAudio.hug();
+        spawnHearts(320, 250, 20);
+        spawnHearts(640, 250, 20);
+      }
+    }
+
+    window.addEventListener("resize", fitCanvasResolution);
+
+    window.addEventListener("keydown", (e) => {
+      if (document.activeElement && document.activeElement.tagName === "INPUT") return;
+      if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") {
+        state.keys.left = true;
+      } else if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") {
+        state.keys.right = true;
+      } else if (e.key === "Enter" || e.key === " ") {
+        handlePrimaryAction();
+      }
+    });
+
+    window.addEventListener("keyup", (e) => {
+      if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") {
+        state.keys.left = false;
+      } else if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") {
+        state.keys.right = false;
+      }
+    });
+
+    canvas.addEventListener("pointerdown", (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const vx = ((e.clientX - rect.left) / rect.width) * STAGE_W;
+      const vy = ((e.clientY - rect.top) / rect.height) * STAGE_H;
+
+      if (state.chapter === 1 && state.phase === "walk") {
+        state.targetX = Math.max(80, Math.min(state.girl.x - 35, vx));
+      } else if (state.chapter === 2 && state.phase === "walk") {
+        state.targetX = vx >= 620 && vy >= 240 ? 612 : Math.max(80, Math.min(620, vx));
+      } else if (state.chapter === 3 && state.phase === "walk") {
+        state.targetX = Math.max(80, Math.min(520, vx));
+      } else if (
+        state.chapter === 3 &&
+        (state.phase === "candle_unlit" || state.phase === "candle_lit")
+      ) {
+        if (Math.abs(vx - 448) < 70 && Math.abs(vy - 445) < 55) {
+          advanceCandleStep();
+        }
+      }
+    });
+
+    function wireHoldButton(btnId, dirKey) {
+      const btn = document.getElementById(btnId);
+      if (!btn) return;
+      const press = (e) => {
+        e.preventDefault();
+        state.keys[dirKey] = true;
+        btn.classList.add("is-pressed");
+      };
+      const release = () => {
+        state.keys[dirKey] = false;
+        btn.classList.remove("is-pressed");
+      };
+      btn.addEventListener("pointerdown", press);
+      btn.addEventListener("pointerup", release);
+      btn.addEventListener("pointerleave", release);
+      btn.addEventListener("pointercancel", release);
+    }
+
+    wireHoldButton("walk-left-btn", "left");
+    wireHoldButton("walk-right-btn", "right");
+
+    document.getElementById("start-story-btn").addEventListener("click", () => {
+      const guyVal = document.getElementById("guy-name-input").value.trim();
+      const girlVal = document.getElementById("girl-name-input").value.trim();
+      if (guyVal) STORY_DATA.guyName = guyVal;
+      if (girlVal) STORY_DATA.girlName = girlVal;
+      ChimeAudio.chime();
+      enterChapter1();
+    });
+
+    document.getElementById("primary-action-btn").addEventListener("click", handlePrimaryAction);
+    document.getElementById("advance-chapter-btn").addEventListener("click", advanceFromCurrentChapter);
+
+    document.getElementById("flower-close-btn").addEventListener("click", () => {
+      document.getElementById("flower-modal").classList.add("hidden");
+      state.phase = "walk";
+      state.guy.x = 560;
+    });
+
+    document.getElementById("candle-action-btn").addEventListener("click", advanceCandleStep);
+
+    document.getElementById("audio-toggle-btn").addEventListener("click", () => {
+      const isOn = ChimeAudio.toggle();
+      document.getElementById("audio-icon").textContent = isOn ? "🔊" : "🔇";
+      document.getElementById("audio-label").textContent = isOn ? "Music Box On" : "Muted";
+      document.getElementById("audio-toggle-btn").setAttribute("aria-pressed", String(isOn));
+    });
+
+    document.getElementById("home-title-btn").addEventListener("click", returnToTitle);
+
+    document.getElementById("celebrate-btn").addEventListener("click", () => {
+      ChimeAudio.hug();
+      spawnHearts(320, 250, 22);
+      spawnHearts(640, 250, 22);
+    });
+
+    document.getElementById("keepsake-btn").addEventListener("click", () => {
+      state.keepsake = !state.keepsake;
+      document.body.classList.toggle("keepsake-active", state.keepsake);
+      document.getElementById("keepsake-btn").textContent =
+        state.keepsake ? "🔙 Exit Keepsake" : "📸 Keepsake View";
+    });
+
+    document.getElementById("copy-wish-btn").addEventListener("click", () => {
+      const wish = [
+        `Happy Birthday, ${STORY_DATA.girlName}! 🎂`,
+        "",
+        STORY_DATA.finale.para1,
+        "",
+        STORY_DATA.finale.para2,
+        "",
+        `${STORY_DATA.finale.signoffPrefix} ${STORY_DATA.guyName} 💕`
+      ].join("\n");
+      copyWishText(wish);
+      ChimeAudio.chime();
+    });
+
+    document.getElementById("replay-story-btn").addEventListener("click", returnToTitle);
+
+    window.onload = function () {
+      fitCanvasResolution();
+      requestAnimationFrame(loop);
+    };
+  </script>
+</body>
+</html>
+```
